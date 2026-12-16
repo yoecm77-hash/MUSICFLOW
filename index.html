@@ -3,6 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
 <title>MUSICFLOW</title>
 
 <style>
@@ -12,6 +13,7 @@
 
 body {
   margin: 0;
+  padding: 20px;
   background: #101010;
   color: white;
   font-family: Arial, sans-serif;
@@ -21,33 +23,28 @@ body {
 header {
   padding: 30px 10px;
   color: gold;
-  font-size: 32px;
+  font-size: 30px;
   font-weight: bold;
-}
-
-.container {
-  padding: 20px;
-  max-width: 450px;
-  margin: auto;
-}
-
-h2, h3 {
-  color: gold;
 }
 
 .card {
   background: #222;
+  max-width: 450px;
+  margin: 20px auto;
   padding: 25px;
   border-radius: 15px;
-  margin-top: 25px;
+}
+
+h2 {
+  color: gold;
 }
 
 input {
   width: 100%;
-  padding: 15px;
-  margin-top: 15px;
-  border-radius: 10px;
+  padding: 14px;
+  margin: 10px 0;
   border: 1px solid gold;
+  border-radius: 8px;
   background: #111;
   color: white;
   font-size: 16px;
@@ -55,145 +52,164 @@ input {
 
 button {
   width: 100%;
-  background: linear-gradient(45deg, #b8860b, gold);
+  padding: 14px;
+  margin: 8px 0;
   border: none;
-  padding: 15px;
-  border-radius: 25px;
+  border-radius: 8px;
+  background: gold;
+  color: black;
   font-weight: bold;
   font-size: 16px;
-  margin-top: 20px;
-  cursor: pointer;
-  color: black;
 }
 
-#authStatus {
-  color: gold;
+button:disabled {
+  opacity: 0.5;
+}
+
+#authStatus, #status {
+  margin-top: 15px;
   overflow-wrap: anywhere;
 }
 
 footer {
-  margin-top: 40px;
-  padding: 20px;
-  color: #888;
+  margin-top: 35px;
+  color: gold;
 }
 </style>
 </head>
 
 <body>
 
-<header>🎵 MUSICFLOW</header>
-
-<div class="container">
-
-<h2>La música nos conecta</h2>
-
-<p>Descubre, comparte y disfruta la música.</p>
+<header>
+🎵 MUSICFLOW
+</header>
 
 <div class="card">
 
-<h3>Bienvenido a MUSICFLOW</h3>
+<h2>Bienvenido a MUSICFLOW</h2>
 
-<p>Tu mundo musical y social comienza aquí.</p>
-
-<h3>Crear cuenta</h3>
+<p>La música nos conecta.</p>
 
 <input
-id="email"
 type="email"
-placeholder="Tu correo electrónico"
+id="email"
+placeholder="Introduce tu correo electrónico"
 autocomplete="email"
 >
 
 <input
-id="password"
 type="password"
-placeholder="Tu contraseña (mínimo 6 caracteres)"
-autocomplete="new-password"
+id="password"
+placeholder="Introduce tu contraseña"
+autocomplete="current-password"
 >
 
-<button id="register">REGISTRARME</button>
+<button id="register">
+CREAR CUENTA
+</button>
 
-<button id="login">INICIAR SESIÓN</button>
+<button id="login">
+INICIAR SESIÓN
+</button>
 
-<button id="logout" style="display:none;">
+<button id="logout">
 CERRAR SESIÓN
 </button>
 
-<p id="authStatus"></p>
+<p id="authStatus">
+Esperando conexión...
+</p>
 
-<p id="status">Conectando MUSICFLOW...</p>
+<p id="status">
+Conectando con MUSICFLOW...
+</p>
 
-</div>
 </div>
 
 <footer>
 MUSICFLOW © 2026
-<br>
+<br><br>
 La música nos conecta.
 </footer>
 
 <script type="module">
 
 import { createClient }
-from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js/+esm';
+from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm';
+
+// CONEXIÓN SUPABASE
 
 const SUPABASE_URL =
 'https://acirmuybinrqxzxpeeth.supabase.co';
 
-const SUPABASE_KEY =
-'sb_publishable_MrMnc19SF_i9h9-S56ARnw_eI-zLBcU';
+// PEGA AQUÍ TU CLAVE PUBLISHABLE DE SUPABASE
+
+const SUPABASE_KEY = 'PEGA_AQUI_TU_CLAVE_PUBLISHABLE';
 
 const supabase = createClient(
-SUPABASE_URL,
-SUPABASE_KEY
+  SUPABASE_URL,
+  SUPABASE_KEY
 );
 
+// ELEMENTOS
+
 const email = document.getElementById('email');
+
 const password = document.getElementById('password');
+
 const authStatus = document.getElementById('authStatus');
+
 const status = document.getElementById('status');
 
 const register = document.getElementById('register');
+
 const login = document.getElementById('login');
+
 const logout = document.getElementById('logout');
-
-// COMPROBAR CONEXIÓN
-
-status.textContent = 'MUSICFLOW está preparado.';
 
 // REGISTRO
 
 register.addEventListener('click', async () => {
 
-if (!email.value || !password.value) {
-authStatus.textContent = 'Introduce tu correo y contraseña.';
-return;
-}
+  if (!email.value || !password.value) {
+    authStatus.textContent =
+    'Introduce tu correo y contraseña.';
+    return;
+  }
 
-if (password.value.length < 6) {
-authStatus.textContent = 'La contraseña debe tener al menos 6 caracteres.';
-return;
-}
+  if (password.value.length < 6) {
+    authStatus.textContent =
+    'La contraseña debe tener al menos 6 caracteres.';
+    return;
+  }
 
-authStatus.textContent = 'Registrando usuario...';
+  register.disabled = true;
 
-try {
+  authStatus.textContent = 'Registrando usuario...';
 
-const { error } = await supabase.auth.signUp({
-email: email.value.trim(),
-password: password.value
-});
+  try {
 
-if (error) throw error;
+    const { data, error } =
+    await supabase.auth.signUp({
+      email: email.value.trim(),
+      password: password.value
+    });
 
-authStatus.textContent =
-'Registro realizado. Revisa tu correo para confirmar la cuenta.';
+    if (error) throw error;
 
-} catch (error) {
+    authStatus.textContent =
+    'Registro realizado. Revisa tu correo para confirmar la cuenta.';
 
-authStatus.textContent = error.message;
+  } catch (error) {
 
-}
+    authStatus.textContent =
+    'Error: ' + error.message;
+
+  } finally {
+
+    register.disabled = false;
+
+  }
 
 });
 
@@ -201,36 +217,39 @@ authStatus.textContent = error.message;
 
 login.addEventListener('click', async () => {
 
-if (!email.value || !password.value) {
-authStatus.textContent = 'Introduce tu correo y contraseña.';
-return;
-}
+  if (!email.value || !password.value) {
+    authStatus.textContent =
+    'Introduce tu correo y contraseña.';
+    return;
+  }
 
-authStatus.textContent = 'Iniciando sesión...';
+  login.disabled = true;
 
-try {
+  authStatus.textContent = 'Iniciando sesión...';
 
-const { data, error } =
-await supabase.auth.signInWithPassword({
-email: email.value.trim(),
-password: password.value
-});
+  try {
 
-if (error) throw error;
+    const { data, error } =
+    await supabase.auth.signInWithPassword({
+      email: email.value.trim(),
+      password: password.value
+    });
 
-authStatus.textContent =
-'¡Bienvenido a MUSICFLOW!';
+    if (error) throw error;
 
-status.textContent =
-'Conectado: ' + data.user.email;
+    authStatus.textContent =
+    '¡Bienvenido a MUSICFLOW!';
 
-logout.style.display = 'block';
+  } catch (error) {
 
-} catch (error) {
+    authStatus.textContent =
+    'Error: ' + error.message;
 
-authStatus.textContent = error.message;
+  } finally {
 
-}
+    login.disabled = false;
+
+  }
 
 });
 
@@ -238,35 +257,361 @@ authStatus.textContent = error.message;
 
 logout.addEventListener('click', async () => {
 
-const { error } = await supabase.auth.signOut();
+  try {
 
-if (error) {
-authStatus.textContent = error.message;
-return;
-}
+    const { error } = await supabase.auth.signOut();
 
-authStatus.textContent = 'Sesión cerrada.';
+    if (error) throw error;
 
-status.textContent = 'MUSICFLOW está preparado.';
+    authStatus.textContent =
+    'Sesión cerrada correctamente.';
 
-logout.style.display = 'none';
+  } catch (error) {
+
+    authStatus.textContent =
+    'Error: ' + error.message;
+
+  }
 
 });
 
-// RECUPERAR SESIÓN
+// COMPROBAR SESIÓN
 
-const { data } = await supabase.auth.getSession();
+async function comprobarSesion() {
 
-if (data.session) {
+  const { data, error } =
+  await supabase.auth.getSession();
 
-status.textContent =
-'Conectado: ' + data.session.user.email;
+  if (error) {
+    status.textContent = 'Error de conexión.';
+    return;
+  }
 
-logout.style.display = 'block';
+  if (data.session) {
+
+    status.textContent =
+    'Sesión activa: ' + data.session.user.email;
+
+  } else {
+
+    status.textContent =
+    'MUSICFLOW está preparado.';
+
+  }
 
 }
+
+comprobarSesion();
 
 </script>
 
 </body>
-  </html>
+  </html><!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>MUSICFLOW</title>
+
+<style>
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  padding: 20px;
+  background: #101010;
+  color: white;
+  font-family: Arial, sans-serif;
+  text-align: center;
+}
+
+header {
+  padding: 30px 10px;
+  color: gold;
+  font-size: 30px;
+  font-weight: bold;
+}
+
+.card {
+  background: #222;
+  max-width: 450px;
+  margin: 20px auto;
+  padding: 25px;
+  border-radius: 15px;
+}
+
+h2 {
+  color: gold;
+}
+
+input {
+  width: 100%;
+  padding: 14px;
+  margin: 10px 0;
+  border: 1px solid gold;
+  border-radius: 8px;
+  background: #111;
+  color: white;
+  font-size: 16px;
+}
+
+button {
+  width: 100%;
+  padding: 14px;
+  margin: 8px 0;
+  border: none;
+  border-radius: 8px;
+  background: gold;
+  color: black;
+  font-weight: bold;
+  font-size: 16px;
+}
+
+button:disabled {
+  opacity: 0.5;
+}
+
+#authStatus, #status {
+  margin-top: 15px;
+  overflow-wrap: anywhere;
+}
+
+footer {
+  margin-top: 35px;
+  color: gold;
+}
+</style>
+</head>
+
+<body>
+
+<header>
+🎵 MUSICFLOW
+</header>
+
+<div class="card">
+
+<h2>Bienvenido a MUSICFLOW</h2>
+
+<p>La música nos conecta.</p>
+
+<input
+type="email"
+id="email"
+placeholder="Introduce tu correo electrónico"
+autocomplete="email"
+>
+
+<input
+type="password"
+id="password"
+placeholder="Introduce tu contraseña"
+autocomplete="current-password"
+>
+
+<button id="register">
+CREAR CUENTA
+</button>
+
+<button id="login">
+INICIAR SESIÓN
+</button>
+
+<button id="logout">
+CERRAR SESIÓN
+</button>
+
+<p id="authStatus">
+Esperando conexión...
+</p>
+
+<p id="status">
+Conectando con MUSICFLOW...
+</p>
+
+</div>
+
+<footer>
+MUSICFLOW © 2026
+<br><br>
+La música nos conecta.
+</footer>
+
+<script type="module">
+
+import { createClient }
+from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm';
+
+// CONEXIÓN SUPABASE
+
+const SUPABASE_URL =
+'https://acirmuybinrqxzxpeeth.supabase.co';
+
+// PEGA AQUÍ TU CLAVE PUBLISHABLE DE SUPABASE
+
+const SUPABASE_KEY = sb_publishable_MrMnc19SF_i9h9-S56ARnw_eI-zLBcU
+
+const supabase = createClient(
+  SUPABASE_URL,
+  SUPABASE_KEY
+);
+
+// ELEMENTOS
+
+const email = document.getElementById('email');
+
+const password = document.getElementById('password');
+
+const authStatus = document.getElementById('authStatus');
+
+const status = document.getElementById('status');
+
+const register = document.getElementById('register');
+
+const login = document.getElementById('login');
+
+const logout = document.getElementById('logout');
+
+// REGISTRO
+
+register.addEventListener('click', async () => {
+
+  if (!email.value || !password.value) {
+    authStatus.textContent =
+    'Introduce tu correo y contraseña.';
+    return;
+  }
+
+  if (password.value.length < 6) {
+    authStatus.textContent =
+    'La contraseña debe tener al menos 6 caracteres.';
+    return;
+  }
+
+  register.disabled = true;
+
+  authStatus.textContent = 'Registrando usuario...';
+
+  try {
+
+    const { data, error } =
+    await supabase.auth.signUp({
+      email: email.value.trim(),
+      password: password.value
+    });
+
+    if (error) throw error;
+
+    authStatus.textContent =
+    'Registro realizado. Revisa tu correo para confirmar la cuenta.';
+
+  } catch (error) {
+
+    authStatus.textContent =
+    'Error: ' + error.message;
+
+  } finally {
+
+    register.disabled = false;
+
+  }
+
+});
+
+// INICIAR SESIÓN
+
+login.addEventListener('click', async () => {
+
+  if (!email.value || !password.value) {
+    authStatus.textContent =
+    'Introduce tu correo y contraseña.';
+    return;
+  }
+
+  login.disabled = true;
+
+  authStatus.textContent = 'Iniciando sesión...';
+
+  try {
+
+    const { data, error } =
+    await supabase.auth.signInWithPassword({
+      email: email.value.trim(),
+      password: password.value
+    });
+
+    if (error) throw error;
+
+    authStatus.textContent =
+    '¡Bienvenido a MUSICFLOW!';
+
+  } catch (error) {
+
+    authStatus.textContent =
+    'Error: ' + error.message;
+
+  } finally {
+
+    login.disabled = false;
+
+  }
+
+});
+
+// CERRAR SESIÓN
+
+logout.addEventListener('click', async () => {
+
+  try {
+
+    const { error } = await supabase.auth.signOut();
+
+    if (error) throw error;
+
+    authStatus.textContent =
+    'Sesión cerrada correctamente.';
+
+  } catch (error) {
+
+    authStatus.textContent =
+    'Error: ' + error.message;
+
+  }
+
+});
+
+// COMPROBAR SESIÓN
+
+async function comprobarSesion() {
+
+  const { data, error } =
+  await supabase.auth.getSession();
+
+  if (error) {
+    status.textContent = 'Error de conexión.';
+    return;
+  }
+
+  if (data.session) {
+
+    status.textContent =
+    'Sesión activa: ' + data.session.user.email;
+
+  } else {
+
+    status.textContent =
+    'MUSICFLOW está preparado.';
+
+  }
+
+}
+
+comprobarSesion();
+
+</script>
+
+</body>
+</html>
