@@ -591,18 +591,18 @@ async function comprobarSesion() {
   await supabase.auth.getSession();
 
   if (error) {
-    status.textContent = 'Error de conexión.';
+    authStatus.textContent = 'Error de conexión.';
     return;
   }
 
   if (data.session) {
 
-    status.textContent =
+    authStatus.textContent =
     'Sesión activa: ' + data.session.user.email;
 
   } else {
 
-    status.textContent =
+    authStatus.textContent =
     'MUSICFLOW está preparado.';
 
   }
