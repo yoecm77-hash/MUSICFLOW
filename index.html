@@ -237,8 +237,33 @@ login.addEventListener('click', async () => {
 
     if (error) throw error;
 
-    authStatus.textContent =
-    '¡Bienvenido a MUSICFLOW!';
+    authStatus.textContent = '¡Bienvenido a MUSICFLOW!';
+
+document.body.insertAdjacentHTML('beforeend', `
+<div id="musicflow-menu" style="
+background:#101010;
+color:white;
+padding:25px;
+text-align:center;
+font-family:Arial;
+">
+<h1 style="color:gold;">🎵 MUSICFLOW</h1>
+<h2>Menú principal</h2>
+
+<button onclick="alert('Próximamente: Música')">🎵 Música</button>
+<br><br>
+<button onclick="alert('Próximamente: Vídeos')">🎬 Vídeos</button>
+<br><br>
+<button onclick="alert('Próximamente: Mi perfil')">👤 Mi perfil</button>
+<br><br>
+<button onclick="alert('Próximamente: Comunidad')">👥 Comunidad</button>
+<br><br>
+<button onclick="alert('Próximamente: Favoritos')">❤️ Favoritos</button>
+<br><br>
+<button onclick="alert('Próximamente: Monetización')">💰 Monetización</button>
+</div>
+`);
+    
 
   } catch (error) {
 
