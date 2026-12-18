@@ -239,6 +239,8 @@ login.addEventListener('click', async () => {
 
     authStatus.textContent = '¡Bienvenido a MUSICFLOW!';
 
+document.getElementById('musicflow-menu')?.remove();
+
 authStatus.insertAdjacentHTML('afterend', `
 <div id="musicflow-menu" style="
 background:#101010;
@@ -247,20 +249,27 @@ padding:25px;
 text-align:center;
 font-family:Arial;
 ">
+
 <h1 style="color:gold;">🎵 MUSICFLOW</h1>
 <h2>Menú principal</h2>
 
-<button onclick="alert('Próximamente: Música')">🎵 Música</button>
+<button onclick="alert('Música próximamente')">🎵 Música</button>
 <br><br>
-<button onclick="alert('Próximamente: Vídeos')">🎬 Vídeos</button>
+
+<button onclick="alert('Vídeos próximamente')">🎬 Vídeos</button>
 <br><br>
-<button onclick="alert('Próximamente: Mi perfil')">👤 Mi perfil</button>
+
+<button onclick="alert('Mi perfil próximamente')">👤 Mi perfil</button>
 <br><br>
-<button onclick="alert('Próximamente: Comunidad')">👥 Comunidad</button>
+
+<button onclick="alert('Comunidad próximamente')">👥 Comunidad</button>
 <br><br>
-<button onclick="alert('Próximamente: Favoritos')">❤️ Favoritos</button>
+
+<button onclick="alert('Favoritos próximamente')">❤️ Favoritos</button>
 <br><br>
-<button onclick="alert('Próximamente: Monetización')">💰 Monetización</button>
+
+<button onclick="alert('Monetización próximamente')">💰 Monetización</button>
+
 </div>
 `);
     
