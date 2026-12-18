@@ -1,664 +1,197 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="es">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
 <title>MUSICFLOW</title>
-
 <style>
-* {
-  box-sizing: border-box;
-}
-
-body {
-  margin: 0;
-  padding: 20px;
-  background: #101010;
-  color: white;
-  font-family: Arial, sans-serif;
-  text-align: center;
-}
-
-header {
-  padding: 30px 10px;
-  color: gold;
-  font-size: 30px;
-  font-weight: bold;
-}
-
-.card {
-  background: #222;
-  max-width: 450px;
-  margin: 20px auto;
-  padding: 25px;
-  border-radius: 15px;
-}
-
-h2 {
-  color: gold;
-}
-
-input {
-  width: 100%;
-  padding: 14px;
-  margin: 10px 0;
-  border: 1px solid gold;
-  border-radius: 8px;
-  background: #111;
-  color: white;
-  font-size: 16px;
-}
-
-button {
-  width: 100%;
-  padding: 14px;
-  margin: 8px 0;
-  border: none;
-  border-radius: 8px;
-  background: gold;
-  color: black;
-  font-weight: bold;
-  font-size: 16px;
-}
-
-button:disabled {
-  opacity: 0.5;
-}
-
-#authStatus, #status {
-  margin-top: 15px;
-  overflow-wrap: anywhere;
-}
-
-footer {
-  margin-top: 35px;
-  color: gold;
-}
+:root{--bg:#101010;--panel:#1d1d1d;--gold:#d6ad45;--muted:#aaa}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:#fff;font:15px Arial,sans-serif}
+header{padding:18px;text-align:center;background:#080808;border-bottom:1px solid #3b3017}
+h1{margin:0;color:var(--gold);letter-spacing:2px}header small{color:var(--muted)}
+main{max-width:900px;margin:auto;padding:16px}.card{background:var(--panel);border:1px solid #38302a;border-radius:14px;padding:16px;margin:12px 0}
+h2,h3{color:var(--gold);margin-top:0}input,button,textarea{font:inherit;border-radius:8px;padding:11px;margin:5px 0;max-width:100%}
+input,textarea{background:#111;color:white;border:1px solid #555;width:100%}
+button{background:var(--gold);border:0;color:#111;font-weight:bold;cursor:pointer}
+button.secondary{background:#333;color:white;border:1px solid #666}
+nav{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin:12px 0}
+nav button{padding:12px 4px;font-size:13px}
+section.page{display:none}.page.active{display:block}
+.row{display:flex;gap:8px;flex-wrap:wrap}.row>*{flex:1}
+.item{padding:12px;border-bottom:1px solid #444;display:flex;align-items:center;justify-content:space-between;gap:10px}
+.item small{color:var(--muted)}.status{color:var(--gold);min-height:22px}
+audio{width:100%;margin-top:12px} .hidden{display:none!important}
+footer{text-align:center;color:#777;padding:25px;font-size:12px}
+@media(max-width:520px){nav{grid-template-columns:repeat(3,1fr)}.item{align-items:flex-start;flex-direction:column}}
 </style>
 </head>
-
 <body>
-
-<header>
-🎵 MUSICFLOW
-</header>
-
-<div class="card">
-
-<h2>Bienvenido a MUSICFLOW</h2>
-
-<p>La música nos conecta.</p>
-
-<input
-type="email"
-id="email"
-placeholder="Introduce tu correo electrónico"
-autocomplete="email"
->
-
-<input
-type="password"
-id="password"
-placeholder="Introduce tu contraseña"
-autocomplete="current-password"
->
-
-<button id="register">
-CREAR CUENTA
-</button>
-
-<button id="login">
-INICIAR SESIÓN
-</button>
-
-<button id="logout">
-CERRAR SESIÓN
-</button>
-
-<p id="authStatus">
-Esperando conexión...
-</p>
-
-<p id="status">
-Conectando con MUSICFLOW...
-</p>
-
+<header><h1>🎵 MUSICFLOW</h1><small>Tu música. Tu comunidad. Tu espacio.</small></header>
+<main>
+<div class="card" id="authBox">
+<h2>Iniciar sesión / Crear cuenta</h2>
+<input id="email" type="email" placeholder="Correo electrónico" autocomplete="email">
+<input id="password" type="password" placeholder="Contraseña" autocomplete="current-password">
+<div class="row"><button id="registerBtn">Crear cuenta</button><button id="loginBtn">Iniciar sesión</button></div>
+<button class="secondary" id="logoutBtn" hidden>Cerrar sesión</button>
+<p class="status" id="authStatus">Conecta tu cuenta para comenzar.</p>
 </div>
 
-<footer>
-MUSICFLOW © 2026
-<br><br>
-La música nos conecta.
-</footer>
+<div id="app" class="hidden">
+<nav>
+<button data-page="music">Música</button><button data-page="videos">Videos</button>
+<button data-page="favorites">Favoritos</button><button data-page="community">Comunidad</button>
+<button data-page="profile">Mi perfil</button>
+</nav>
 
+<section id="music" class="page active">
+<div class="card"><h2>Reproductor MUSICFLOW</h2>
+<input id="searchMusic" placeholder="Buscar canción o artista">
+<div id="musicList"><p class="status">Inicia sesión para cargar la biblioteca.</p></div>
+<audio id="player" controls preload="none"></audio>
+<p class="status" id="nowPlaying">Selecciona una canción para reproducir.</p></div>
+<div class="card"><h3>Subir música propia</h3>
+<p>Disponible para artistas que tengan los derechos de la grabación y composición.</p>
+<input id="trackTitle" placeholder="Título de la canción">
+<input id="trackArtist" placeholder="Nombre artístico">
+<input id="trackFile" type="file" accept="audio/mpeg,audio/mp3,audio/wav,audio/ogg">
+<button id="uploadTrack">Subir canción</button>
+<p class="status" id="uploadStatus"></p></div>
+</section>
+
+<section id="videos" class="page"><div class="card"><h2>Videos</h2><p>El espacio para videos musicales se habilitará cuando configuremos el catálogo y los permisos de publicación.</p></div></section>
+<section id="favorites" class="page"><div class="card"><h2>Mis favoritos</h2><div id="favoritesList">Todavía no hay favoritos.</div></div></section>
+<section id="community" class="page"><div class="card"><h2>Comunidad</h2><textarea id="postText" rows="3" placeholder="Comparte algo con la comunidad..."></textarea><button id="publishPost">Publicar</button><p class="status" id="postStatus"></p><div id="postsList"></div></div></section>
+<section id="profile" class="page">
+<div class="card"><h2>Mi perfil</h2><p id="profileEmail"></p><input id="displayName" placeholder="Nombre o nombre artístico"><button id="saveProfile">Guardar perfil</button><p class="status" id="profileStatus"></p></div>
+<div class="card"><h3>MUSICFLOW Rewards</h3><p>Tu saldo de recompensas aparecerá aquí cuando se active el programa y se validen las campañas.</p><strong id="rewardBalance">S/ 0.00</strong><p class="status">No se generan pagos por reproducciones propias o artificiales. Las recompensas requieren campañas financiadas y reglas verificables.</p></div>
+</section>
+</div>
+</main>
+<footer>MUSICFLOW © <span id="year"></span> · Plataforma independiente</footer>
 <script type="module">
+import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm';
 
-import { createClient }
-from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm';
-
-// CONEXIÓN SUPABASE
-
-const SUPABASE_URL =
-'https://acirmuybinrqxzxpeeth.supabase.co';
-
-// PEGA AQUÍ TU CLAVE PUBLISHABLE DE SUPABASE
-
-const SUPABASE_KEY = 'sb_publishable_MrMnc19SF_i9h9-S56ARnw_eI-zLBcU';
-
-const supabase = createClient(
-  SUPABASE_URL,
-  SUPABASE_KEY
-);
-
-// ELEMENTOS
-
-const email = document.getElementById('email');
-
-const password = document.getElementById('password');
+// REEMPLAZA ÚNICAMENTE estos dos valores por los de TU proyecto Supabase.
+const SUPABASE_URL = 'PEGA_AQUI_TU_SUPABASE_URL';
+const SUPABASE_KEY = 'PEGA_AQUI_TU_CLAVE_PUBLICABLE';
 
 const authStatus = document.getElementById('authStatus');
-
-const status = document.getElementById('status');
-
-const register = document.getElementById('register');
-
-const login = document.getElementById('login');
-
-const logout = document.getElementById('logout');
-
-// REGISTRO
-
-register.addEventListener('click', async () => {
-
-  if (!email.value || !password.value) {
-    authStatus.textContent =
-    'Introduce tu correo y contraseña.';
-    return;
-  }
-
-  if (password.value.length < 6) {
-    authStatus.textContent =
-    'La contraseña debe tener al menos 6 caracteres.';
-    return;
-  }
-
-  register.disabled = true;
-
-  authStatus.textContent = 'Registrando usuario...';
-
-  try {
-
-    const { data, error } =
-    await supabase.auth.signUp({
-      email: email.value.trim(),
-      password: password.value
-    });
-
-    if (error) throw error;
-
-    authStatus.textContent =
-    'Registro realizado. Revisa tu correo para confirmar la cuenta.';
-
-  } catch (error) {
-
-    authStatus.textContent =
-    'Error: ' + error.message;
-
-  } finally {
-
-    register.disabled = false;
-
-  }
-
-});
-
-// INICIAR SESIÓN
-
-login.addEventListener('click', async () => {
-
-  if (!email.value || !password.value) {
-    authStatus.textContent =
-    'Introduce tu correo y contraseña.';
-    return;
-  }
-
-  login.disabled = true;
-
-  authStatus.textContent = 'Iniciando sesión...';
-
-  try {
-
-    const { data, error } =
-    await supabase.auth.signInWithPassword({
-      email: email.value.trim(),
-      password: password.value
-    });
-
-    if (error) throw error;
-
-    authStatus.textContent = '¡Bienvenido a MUSICFLOW!';
-
-document.getElementById('musicflow-menu')?.remove();
-
-authStatus.insertAdjacentHTML('afterend', `
-<div id="musicflow-menu" style="
-background:#101010;
-color:white;
-padding:25px;
-text-align:center;
-font-family:Arial;
-">
-
-<h1 style="color:gold;">🎵 MUSICFLOW</h1>
-<h2>Menú principal</h2>
-
-<button onclick="alert('Música próximamente')">🎵 Música</button>
-<br><br>
-
-<button onclick="alert('Vídeos próximamente')">🎬 Vídeos</button>
-<br><br>
-
-<button onclick="alert('Mi perfil próximamente')">👤 Mi perfil</button>
-<br><br>
-
-<button onclick="alert('Comunidad próximamente')">👥 Comunidad</button>
-<br><br>
-
-<button onclick="alert('Favoritos próximamente')">❤️ Favoritos</button>
-<br><br>
-
-<button onclick="alert('Monetización próximamente')">💰 Monetización</button>
-
-</div>
-`);
-    
-
-  } catch (error) {
-
-    authStatus.textContent =
-    'Error: ' + error.message;
-
-  } finally {
-
-    login.disabled = false;
-
-  }
-
-});
-
-// CERRAR SESIÓN
-
-logout.addEventListener('click', async () => {
-
-  try {
-
-    const { error } = await supabase.auth.signOut();
-
-    if (error) throw error;
-
-    authStatus.textContent =
-    'Sesión cerrada correctamente.';
-
-  } catch (error) {
-
-    authStatus.textContent =
-    'Error: ' + error.message;
-
-  }
-
-});
-
-// COMPROBAR SESIÓN
-
-async function comprobarSesion() {
-
-  const { data, error } =
-  await supabase.auth.getSession();
-
-  if (error) {
-    status.textContent = 'Error de conexión.';
-    return;
-  }
-
-  if (data.session) {
-
-    status.textContent =
-    'Sesión activa: ' + data.session.user.email;
-
-  } else {
-
-    status.textContent =
-    'MUSICFLOW está preparado.';
-
-  }
-
+const supabaseReady = SUPABASE_URL.startsWith('https://') &&
+  !SUPABASE_URL.includes('PEGA_AQUI') && !SUPABASE_KEY.includes('PEGA_AQUI');
+const supabase = supabaseReady ? createClient(SUPABASE_URL, SUPABASE_KEY) : null;
+let currentUser = null, tracks = [], favoriteIds = new Set();
+
+const say = (id, msg) => document.getElementById(id).textContent = msg;
+function requireClient(){if(!supabase){say('authStatus','Faltan SUPABASE_URL y SUPABASE_KEY en el código.');return false;}return true;}
+function showApp(user){
+ currentUser=user;
+ document.getElementById('authBox').classList.toggle('hidden',!!user);
+ document.getElementById('app').classList.toggle('hidden',!user);
+ document.getElementById('logoutBtn').hidden=!user;
+ if(user){say('profileEmail',user.email||'');loadTracks();loadFavorites();loadPosts();loadProfile();}
+}
+document.querySelectorAll('nav button').forEach(b=>b.addEventListener('click',()=>{
+ document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+ document.getElementById(b.dataset.page).classList.add('active');
+}));
+document.getElementById('registerBtn').onclick=async()=>{
+ if(!requireClient())return;
+ const email=document.getElementById('email').value.trim(),password=document.getElementById('password').value;
+ if(!email||password.length<6){say('authStatus','Escribe un correo y una contraseña de al menos 6 caracteres.');return;}
+ const {error}=await supabase.auth.signUp({email,password});
+ say('authStatus',error?error.message:'Registro enviado. Revisa tu correo para confirmar la cuenta.');
+};
+document.getElementById('loginBtn').onclick=async()=>{
+ if(!requireClient())return;
+ const email=document.getElementById('email').value.trim(),password=document.getElementById('password').value;
+ const {data,error}=await supabase.auth.signInWithPassword({email,password});
+ say('authStatus',error?error.message:'Sesión iniciada.');
+ if(data.user)showApp(data.user);
+};
+document.getElementById('logoutBtn').onclick=async()=>{if(supabase)await supabase.auth.signOut();showApp(null);say('authStatus','Sesión cerrada.');};
+if(supabase){
+ supabase.auth.getSession().then(({data})=>showApp(data.session?.user||null));
+ supabase.auth.onAuthStateChange((_event,session)=>showApp(session?.user||null));
 }
 
-comprobarSesion();
-
+async function loadTracks(){
+ const {data,error}=await supabase.from('tracks').select('id,title,artist,audio_path,created_at').eq('published',true).order('created_at',{ascending:false});
+ if(error){say('musicList','No se pudo cargar el catálogo. Comprueba la tabla tracks y sus permisos.');return;}
+ tracks=data||[];renderTracks();
+}
+function renderTracks(){
+ const q=document.getElementById('searchMusic').value.toLowerCase();
+ const list=tracks.filter(t=>(t.title+' '+t.artist).toLowerCase().includes(q));
+ const box=document.getElementById('musicList');box.innerHTML='';
+ if(!list.length){box.textContent='No hay canciones publicadas todavía.';return;}
+ list.forEach(t=>{
+  const row=document.createElement('div');row.className='item';
+  const label=document.createElement('span');label.textContent=t.title+' — '+t.artist;
+  const actions=document.createElement('span');
+  const play=document.createElement('button');play.textContent='▶ Reproducir';play.onclick=()=>playTrack(t);
+  const fav=document.createElement('button');fav.className='secondary';fav.textContent=favoriteIds.has(t.id)?'★ Favorito':'☆ Favorito';fav.onclick=()=>toggleFavorite(t.id);
+  actions.append(play,fav);row.append(label,actions);box.append(row);
+ });
+}
+document.getElementById('searchMusic').addEventListener('input',renderTracks);
+async function playTrack(track){
+ const {data,error}=supabase.storage.from('music').getPublicUrl(track.audio_path);
+ if(error){say('nowPlaying','No se pudo obtener el audio.');return;}
+ const player=document.getElementById('player');player.src=data.publicUrl;
+ try{await player.play();say('nowPlaying','Reproduciendo: '+track.title+' — '+track.artist);}
+ catch(e){say('nowPlaying','Pulsa reproducir en el reproductor para iniciar el audio.');}
+}
+async function toggleFavorite(trackId){
+ const exists=favoriteIds.has(trackId);
+ const result=exists
+  ? await supabase.from('favorites').delete().eq('user_id',currentUser.id).eq('track_id',trackId)
+  : await supabase.from('favorites').insert({user_id:currentUser.id,track_id:trackId});
+ if(result.error){alert('No se pudo actualizar Favoritos. Comprueba la tabla favorites.');return;}
+ await loadFavorites();renderTracks();
+}
+async function loadFavorites(){
+ const {data,error}=await supabase.from('favorites').select('track_id').eq('user_id',currentUser.id);
+ if(error)return;
+ favoriteIds=new Set((data||[]).map(x=>x.track_id));
+ const box=document.getElementById('favoritesList');box.innerHTML='';
+ const chosen=tracks.filter(t=>favoriteIds.has(t.id));
+ if(!chosen.length){box.textContent='Todavía no hay favoritos.';return;}
+ chosen.forEach(t=>{const d=document.createElement('div');d.className='item';d.textContent=t.title+' — '+t.artist;box.append(d);});
+}
+document.getElementById('uploadTrack').onclick=async()=>{
+ const title=document.getElementById('trackTitle').value.trim(),artist=document.getElementById('trackArtist').value.trim(),file=document.getElementById('trackFile').files[0];
+ if(!title||!artist||!file){say('uploadStatus','Completa título, artista y archivo de audio.');return;}
+ if(file.size>20*1024*1024){say('uploadStatus','El archivo supera 20 MB.');return;}
+ const safe=file.name.replace(/[^a-zA-Z0-9._-]/g,'_'),path=currentUser.id+'/'+Date.now()+'_'+safe;
+ say('uploadStatus','Subiendo audio...');
+ const up=await supabase.storage.from('music').upload(path,file,{upsert:false,contentType:file.type||'audio/mpeg'});
+ if(up.error){say('uploadStatus','Error al subir: '+up.error.message);return;}
+ const ins=await supabase.from('tracks').insert({owner_id:currentUser.id,title,artist,audio_path:path,published:false});
+ if(ins.error){say('uploadStatus','Audio subido, pero no se guardó la ficha: '+ins.error.message);return;}
+ say('uploadStatus','Canción recibida. Queda pendiente de revisión antes de publicarse.');
+}
+document.getElementById('publishPost').onclick=async()=>{
+ const content=document.getElementById('postText').value.trim();if(!content)return;
+ const {error}=await supabase.from('posts').insert({user_id:currentUser.id,content});
+ say('postStatus',error?'No se pudo publicar. Comprueba la tabla posts.':'Publicación enviada.');
+ if(!error){document.getElementById('postText').value='';loadPosts();}
+};
+async function loadPosts(){
+ const {data,error}=await supabase.from('posts').select('content,created_at').order('created_at',{ascending:false}).limit(30);
+ const box=document.getElementById('postsList');box.innerHTML='';
+ if(error){box.textContent='El muro estará disponible cuando se configure posts.';return;}
+ (data||[]).forEach(p=>{const d=document.createElement('div');d.className='item';d.textContent=p.content;box.append(d);});
+}
+async function loadProfile(){
+ const {data}=await supabase.from('profiles').select('display_name').eq('id',currentUser.id).maybeSingle();
+ document.getElementById('displayName').value=data?.display_name||'';
+}
+document.getElementById('saveProfile').onclick=async()=>{
+ const display_name=document.getElementById('displayName').value.trim();
+ const {error}=await supabase.from('profiles').upsert({id:currentUser.id,display_name});
+ say('profileStatus',error?'No se pudo guardar. Comprueba la tabla profiles.':'Perfil guardado.');
+};
+document.getElementById('year').textContent=new Date().getFullYear();
 </script>
-
-</body>
-  </html><!DOCTYPE html>
-<html lang="es">
-<head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-
-<title>MUSICFLOW</title>
-
-<style>
-* {
-  box-sizing: border-box;
-}
-
-body {
-  margin: 0;
-  padding: 20px;
-  background: #101010;
-  color: white;
-  font-family: Arial, sans-serif;
-  text-align: center;
-}
-
-header {
-  padding: 30px 10px;
-  color: gold;
-  font-size: 30px;
-  font-weight: bold;
-}
-
-.card {
-  background: #222;
-  max-width: 450px;
-  margin: 20px auto;
-  padding: 25px;
-  border-radius: 15px;
-}
-
-h2 {
-  color: gold;
-}
-
-input {
-  width: 100%;
-  padding: 14px;
-  margin: 10px 0;
-  border: 1px solid gold;
-  border-radius: 8px;
-  background: #111;
-  color: white;
-  font-size: 16px;
-}
-
-button {
-  width: 100%;
-  padding: 14px;
-  margin: 8px 0;
-  border: none;
-  border-radius: 8px;
-  background: gold;
-  color: black;
-  font-weight: bold;
-  font-size: 16px;
-}
-
-button:disabled {
-  opacity: 0.5;
-}
-
-#authStatus, #status {
-  margin-top: 15px;
-  overflow-wrap: anywhere;
-}
-
-footer {
-  margin-top: 35px;
-  color: gold;
-}
-</style>
-</head>
-
-<body>
-
-<header>
-🎵 MUSICFLOW
-</header>
-
-<div class="card">
-
-<h2>Bienvenido a MUSICFLOW</h2>
-
-<p>La música nos conecta.</p>
-
-<input
-type="email"
-id="email"
-placeholder="Introduce tu correo electrónico"
-autocomplete="email"
->
-
-<input
-type="password"
-id="password"
-placeholder="Introduce tu contraseña"
-autocomplete="current-password"
->
-
-<button id="register">
-CREAR CUENTA
-</button>
-
-<button id="login">
-INICIAR SESIÓN
-</button>
-
-<button id="logout">
-CERRAR SESIÓN
-</button>
-
-<p id="authStatus">
-Esperando conexión...
-</p>
-
-<p id="status">
-Conectando con MUSICFLOW...
-</p>
-
-</div>
-
-<footer>
-MUSICFLOW © 2026
-<br><br>
-La música nos conecta.
-</footer>
-
-<script type="module">
-
-import { createClient }
-from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm';
-
-// CONEXIÓN SUPABASE
-
-const SUPABASE_URL =
-'https://acirmuybinrqxzxpeeth.supabase.co';
-
-// PEGA AQUÍ TU CLAVE PUBLISHABLE DE SUPABASE
-
-const SUPABASE_KEY = sb_publishable_MrMnc19SF_i9h9-S56ARnw_eI-zLBcU
-
-const supabase = createClient(
-  SUPABASE_URL,
-  SUPABASE_KEY
-);
-
-// ELEMENTOS
-
-const email = document.getElementById('email');
-
-const password = document.getElementById('password');
-
-const authStatus = document.getElementById('authStatus');
-
-const status = document.getElementById('status');
-
-const register = document.getElementById('register');
-
-const login = document.getElementById('login');
-
-const logout = document.getElementById('logout');
-
-// REGISTRO
-
-register.addEventListener('click', async () => {
-
-  if (!email.value || !password.value) {
-    authStatus.textContent =
-    'Introduce tu correo y contraseña.';
-    return;
-  }
-
-  if (password.value.length < 6) {
-    authStatus.textContent =
-    'La contraseña debe tener al menos 6 caracteres.';
-    return;
-  }
-
-  register.disabled = true;
-
-  authStatus.textContent = 'Registrando usuario...';
-
-  try {
-
-    const { data, error } =
-    await supabase.auth.signUp({
-      email: email.value.trim(),
-      password: password.value
-    });
-
-    if (error) throw error;
-
-    authStatus.textContent =
-    'Registro realizado. Revisa tu correo para confirmar la cuenta.';
-
-  } catch (error) {
-
-    authStatus.textContent =
-    'Error: ' + error.message;
-
-  } finally {
-
-    register.disabled = false;
-
-  }
-
-});
-
-// INICIAR SESIÓN
-
-login.addEventListener('click', async () => {
-
-  if (!email.value || !password.value) {
-    authStatus.textContent =
-    'Introduce tu correo y contraseña.';
-    return;
-  }
-
-  login.disabled = true;
-
-  authStatus.textContent = 'Iniciando sesión...';
-
-  try {
-
-    const { data, error } =
-    await supabase.auth.signInWithPassword({
-      email: email.value.trim(),
-      password: password.value
-    });
-
-    if (error) throw error;
-
-    authStatus.textContent =
-    '¡Bienvenido a MUSICFLOW!';
-document.getElementById('music-section').style.display = 'block';
-  } catch (error) {
-
-    authStatus.textContent =
-    'Error: ' + error.message;
-
-  } finally {
-
-    login.disabled = false;
-
-  }
-
-});
-
-// CERRAR SESIÓN
-
-logout.addEventListener('click', async () => {
-
-  try {
-
-    const { error } = await supabase.auth.signOut();
-
-    if (error) throw error;
-
-    authStatus.textContent =
-    'Sesión cerrada correctamente.';
-
-  } catch (error) {
-
-    authStatus.textContent =
-    'Error: ' + error.message;
-
-  }
-
-});
-
-// COMPROBAR SESIÓN
-
-async function comprobarSesion() {
-
-  const { data, error } =
-  await supabase.auth.getSession();
-
-  if (error) {
-    authStatus.textContent = 'Error de conexión.';
-    return;
-  }
-
-  if (data.session) {
-
-    authStatus.textContent =
-    'Sesión activa: ' + data.session.user.email;
-
-  } else {
-
-    authStatus.textContent =
-    'MUSICFLOW está preparado.';
-
-  }
-
-}
-
-comprobarSesion();
-
-</script>
-<div id="music-section" style="display:none; padding:20px; color:white; text-align:center;">
-
-<h2 style="color:gold;">🎵 MUSICFLOW MÚSICA</h2>
-
-<input type="text" id="searchMusic" placeholder="Buscar canción..."
-style="padding:12px; width:90%;">
-
-<div id="music-list">
-<p>Próximamente encontrarás tu música favorita.</p>
-</div>
-
-<button onclick="history.back()">Volver</button>
-
-</div>
-</body>
-</html>
+</body></html>
