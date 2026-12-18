@@ -581,7 +581,7 @@ login.addEventListener('click', async () => {
 
     authStatus.textContent =
     '¡Bienvenido a MUSICFLOW!';
-
+document.getElementById('music-section').style.display = 'block';
   } catch (error) {
 
     authStatus.textContent =
@@ -646,6 +646,19 @@ async function comprobarSesion() {
 comprobarSesion();
 
 </script>
+<div id="music-section" style="display:none; padding:20px; color:white; text-align:center;">
 
+<h2 style="color:gold;">🎵 MUSICFLOW MÚSICA</h2>
+
+<input type="text" id="searchMusic" placeholder="Buscar canción..."
+style="padding:12px; width:90%;">
+
+<div id="music-list">
+<p>Próximamente encontrarás tu música favorita.</p>
+</div>
+
+<button onclick="history.back()">Volver</button>
+
+</div>
 </body>
 </html>
