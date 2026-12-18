@@ -239,7 +239,7 @@ login.addEventListener('click', async () => {
 
     authStatus.textContent = '¡Bienvenido a MUSICFLOW!';
 
-document.body.insertAdjacentHTML('beforeend', `
+authStatus.insertAdjacentHTML('afterend', `
 <div id="musicflow-menu" style="
 background:#101010;
 color:white;
